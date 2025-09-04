@@ -52,6 +52,31 @@ def register():
     data = request.get_json()
     username = data.get("username")
     password = data.get("password")
+
+#Validation
+    existing_user = session.query(User).filter_by(username=username).first()
+
+    if existing_user is not None:
+        return "Username already taken"
+
+#Login
+@app.post("/api/login")
+def login():
+    data = request.get_json()
+    username = data.get("username")
+    password = data.get("password")
+
+    if not username or not password:
+        return jsonify({"message": "Username and password required"}), 400
+
+    user = session.query(User).filter_by(username=username).first()
+
+    if user and user.password == password:
+        return jsonify({"message": "Login succcessfully"}), 200
+        return "testing"
+
+    return jsonify({"message": "Invalid credentials"}), 400
+     
     print(data)
     print(username)
     print(password)
@@ -59,7 +84,7 @@ def register():
     new_user = User(username=username, password=password)
     session.add(new_user)
     session.commit()
-    session.refresh(new_user)
+    #session.refresh(new_user)
     return"register OK", 201
 #Create tables 
 Base.metadata.create_all(engine)
