@@ -59,6 +59,12 @@ def register():
     if existing_user is not None:
         return "Username already taken"
 
+    new_user = User(username=username, password=password)
+    session.add(new_user)
+    session.commit()
+    #session.refresh(new_user)
+    return"register OK", 200
+
 #Login
 @app.post("/api/login")
 def login():
