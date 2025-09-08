@@ -85,7 +85,72 @@ def login():
     session.add(new_user)
     session.commit()
     #session.refresh(new_user)
-    return"register OK", 201
+    return"register OK", 20
+#Get user by id
+@app.get("/api/users/<user_id>")
+def get_user():
+    user = session.query(User).filter_by(id=user_id).first()
+
+    if not user:
+        return jsonify({"error":"User not found"}), 404
+
+    user_data = {"id": user.id, "username": user.username} #Expected expression
+
+#Update a user
+@app.put("/api/users/<user_id>")
+def update_user(user_id):
+    data = request.get_json()
+    new_username = data.get("username")
+    new_password = data.get("password")
+
+    user = session.query(User).filter_by(id=user_id).first()
+
+    if not user: 
+        return jsonify({"error": "User not found"}), 404
+    if new_username:
+        user.username = new_username  
+    if new_password:
+        user.password = new_password
+
+    session.commit()
+    return jsonify({"message": "User updated successfully"}), 200
+
+
+# Delete user
+@app.delete("/api/users/<user_id>")
+def delete_user(user_id):
+    user = session.query(User).filter_by(id=user_id).first()
+
+    if not user:
+        return jsonify({"message": "User not found"}), 404
+
+    session.delete(user)
+    session.commit()
+    return jsonify({"message": "User deleted successfully"}), 200
+
+#Expense routes
+@app.get("/api/expenses")
+def add_expense():
+    data = request.get_json()
+    title = data.get("title")
+    description = data.get("description")
+    amount = data.get("amount")
+    category = data.get("category")
+    user_id = data.get("user_id")
+
+    # Validate category
+    allowed_categories = {"Food", "Education", "Entertainment"}
+
+    if category not in allowed_categories:
+        return jsonify({"error": f"Invalid category {category}"}), 400
+
+    new_expense = Expense(title=title, description=description, amount=amount, category=category, user_id=user_id)
+    session.add(new_expense)
+    session.commit()
+
+    return jsonify({"message": "Expense added successfully"}), 201
+
+
 #Create tables 
 Base.metadata.create_all(engine)
 #Ensues the server runs only when this script is executed directly
